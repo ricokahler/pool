@@ -1,29 +1,27 @@
-# @ricokahler/pool · [![codecov](https://codecov.io/gh/ricokahler/pool/branch/master/graph/badge.svg)](https://codecov.io/gh/ricokahler/pool) [![github status checks](https://badgen.net/github/checks/ricokahler/pool)](https://github.com/ricokahler/pool/actions) [![bundlephobia](https://badgen.net/bundlephobia/minzip/@ricokahler/pool)](https://bundlephobia.com/result?p=@ricokahler/pool) [![semantic-release](https://img.shields.io/badge/%20%20%F0%9F%93%A6%F0%9F%9A%80-semantic--release-e10079.svg)](https://github.com/semantic-release/semantic-release)
+# @ricokahler/pool
 
-Pool is like `Promise.all` but you can specify how many concurrent tasks you want at once.
+[![npm](https://img.shields.io/npm/v/@ricokahler/pool)](https://www.npmjs.com/package/@ricokahler/pool)
+[![Tests](https://github.com/ricokahler/pool/actions/workflows/test.yml/badge.svg)](https://github.com/ricokahler/pool/actions/workflows/test.yml)
 
-[Well tested.](https://codecov.io/gh/ricokahler/pool) | [Zero dependencies and small size.](https://bundlephobia.com/result?p=@ricokahler/pool)
+Run a task for each item in a collection, with a limit on how many tasks run at once. Results follow the order of the input. Pool has zero runtime dependencies.
 
-```
-npm i @ricokahler/pool
+## Quickstart
+
+```sh
+npm install @ricokahler/pool
 ```
 
 ```js
 import pool from '@ricokahler/pool';
 
-async function blah() {
-  const texts = await pool({
-    collection: [1, 2, 3, 4, 5],
-    maxConcurrency: 2, // only fetch two pages at a time
-    task: async (n) => {
-      const response = await fetch(`/go/download/something/${n}`);
-      const text = await response.text();
-      return text;
-    },
-  });
-
-  console.log(texts); // an array of the 5 items downloaded
-}
+const texts = await pool({
+  collection: ['https://example.com/', 'https://example.org/'],
+  maxConcurrency: 2,
+  task: async (url) => {
+    const response = await fetch(url);
+    return response.text();
+  },
+});
 ```
 
-`maxConcurrency` is optional. If omitted it will default to just using `Promise.all` with no max concurrency.
+Omit `maxConcurrency` to run the tasks together using `Promise.all`.
